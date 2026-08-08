@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Post a Listing - Flat Finder Dhaka</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo">🏠 Flat Finder Dhaka</div>
+    <nav id="authNav"></nav>
+  </header>
+
+  <div id="guardMessage" class="guard-message" style="display:none;">
+    <h2>Please log in</h2>
+    <p>You need a Registered User account to post a listing.</p>
+    <a href="login.html" class="cta-btn">Go to Login</a>
+  </div>
+
+  <div class="form-wrap" id="formWrap" style="display:none;">
+    <h2>Post a Property Listing</h2>
+    <p style="font-size:13px;color:#777;">Your listing will be reviewed by an Admin before it appears publicly.</p>
+    <form id="listingForm">
+      <label>Title</label>
+      <input type="text" id="title" required placeholder="e.g. Flat in Uttara">
+
+      <label>Category</label>
+      <select id="category">
+        <option value="flat">Flat</option>
+        <option value="plot">Plot / Land</option>
+        <option value="commercial">Commercial</option>
+      </select>
+
+      <label>Price (in Taka, numeric)</label>
+      <input type="number" id="priceTaka" required placeholder="e.g. 8500000">
+
+      <label>Price Display (short label)</label>
+      <input type="text" id="priceDisplay" required placeholder="e.g. 85L or 1.1Cr">
+
+      <label>Size</label>
+      <input type="number" id="size" required placeholder="e.g. 1300">
+
+      <label>Size Unit</label>
+      <select id="sizeUnit">
+        <option value="sqft">sq.ft</option>
+        <option value="katha">Katha</option>
+      </select>
+
+      <label>Area / Location</label>
+      <input type="text" id="area" required placeholder="e.g. Uttara">
+
+      <label>Image URL (optional)</label>
+      <input type="url" id="image" placeholder="https://...">
+
+      <label>Description (optional)</label>
+      <textarea id="description" rows="3"></textarea>
+
+      <button type="submit" class="cta-btn" style="margin-top:16px;">Submit for Approval</button>
+    </form>
+    <p class="error-msg" id="err" style="color:#c0392b;"></p>
+    <p class="error-msg" id="ok" style="color:#2f7d32;"></p>
+  </div>
+
+  <script src="auth.js"></script>
+  <script>
+    (async function () {
+      const session = await renderNav();
+      if (session.role !== 'user' && session.role !== 'admin') {
+        document.getElementById('guardMessage').style.display = 'block';
+        return;
+      }
+      document.getElementById('formWrap').style.display = 'block';
+    })();
+
+    document.getElementById('listingForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        title: document.getElementById('title').value,
+        category: document.getElementById('category').value,
+        priceTaka: document.getElementById('priceTaka').value,
+        priceDisplay: document.getElementById('priceDisplay').value,
+        size: document.getElementById('size').value,
+        sizeUnit: document.getElementById('sizeUnit').value,
+        area: document.getElementById('area').value,
+        image: document.getElementById('image').value,
+        description: document.getElementById('description').value
+      };
+      const res = await fetch('/api/listings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      const err = document.getElementById('err');
+      const ok = document.getElementById('ok');
+      err.textContent = ''; ok.textContent = '';
+      if (!res.ok) { err.textContent = data.error || 'Could not submit listing.'; return; }
+      ok.textContent = 'Submitted! An admin will review it shortly.';
+      document.getElementById('listingForm').reset();
+    });
+  </script>
+</body>
+</html>

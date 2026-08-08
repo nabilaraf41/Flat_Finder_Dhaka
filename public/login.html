@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login - Flat Finder Dhaka</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="auth-page-body">
+  <div class="auth-container">
+    <h2>Login</h2>
+    <p class="hint">Admin demo: admin@flatfinder.dhaka / admin123</p>
+    <form id="loginForm">
+      <input type="email" id="email" placeholder="Email" required>
+      <input type="password" id="password" placeholder="Password" required>
+      <button type="submit">Login</button>
+    </form>
+    <p class="error-msg" id="err"></p>
+    <p>Don't have an account?
+      <a href="signup.html">Sign up</a>
+    </p>
+  </div>
+
+  <script>
+    document.getElementById("loginForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      const err = document.getElementById("err");
+      err.textContent = '';
+
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        err.textContent = data.error || 'Login failed.';
+        return;
+      }
+      window.location.href = data.role === 'admin' ? 'admin.html' : 'index.html';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Property Details - Flat Finder Dhaka</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo">🏠 Flat Finder Dhaka</div>
+    <nav id="authNav"></nav>
+  </header>
+
+  <div id="detailWrap" class="form-wrap" style="max-width:640px;">
+    <p id="loadingMsg">Loading…</p>
+  </div>
+
+  <footer>
+    <p>© 2025 Flat Finder Dhaka | All Rights Reserved</p>
+  </footer>
+
+  <script src="auth.js"></script>
+  <script>
+    let session = { role: 'guest' };
+    let listingData = null;
+
+    function getId() {
+      return new URLSearchParams(window.location.search).get('id');
+    }
+
+    async function toggleSaveDetail() {
+      const res = await fetch(`/api/listings/${listingData.id}/save`, { method: 'POST' });
+      if (!res.ok) return;
+      const data = await res.json();
+      const btn = document.getElementById('saveBtn');
+      btn.textContent = data.saved ? '♥ Saved' : '♡ Save to Favorites';
+    }
+
+    async function sendFeedback(relevant) {
+      await fetch(`/api/recommendations/${listingData.id}/feedback`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ relevant })
+      });
+      document.getElementById('feedbackMsg').textContent = 'Thanks for the feedback!';
+    }
+
+    async function init() {
+      session = await renderNav();
+      const id = getId();
+      const wrap = document.getElementById('detailWrap');
+      if (!id) { wrap.innerHTML = '<p>No listing specified.</p>'; return; }
+
+      const res = await fetch(`/api/listings/${id}`); // this call also logs a "view" for the recommender
+      if (!res.ok) { wrap.innerHTML = '<p>Listing not found.</p>'; return; }
+      listingData = await res.json();
+
+      const sizeLabel = listingData.sizeUnit === 'katha' ? `${listingData.size} Katha` : `${listingData.size} sq.ft`;
+
+      let saveSection = '';
+      let feedbackSection = '';
+      if (session.role === 'user' || session.role === 'admin') {
+        saveSection = `<button class="cta-btn" id="saveBtn" onclick="toggleSaveDetail()">♡ Save to Favorites</button>`;
+        feedbackSection = `
+          <div style="margin-top:20px;">
+            <p style="font-size:13px;color:#777;">Was this a good match for you? (helps improve recommendations)</p>
+            <button class="cta-btn small" onclick="sendFeedback(true)">👍 Relevant</button>
+            <button class="cta-btn small secondary" onclick="sendFeedback(false)">👎 Not relevant</button>
+            <p id="feedbackMsg" style="font-size:13px;color:#2f7d32;"></p>
+          </div>`;
+      }
+
+      wrap.innerHTML = `
+        <img src="${listingData.image}" alt="${listingData.title}" style="width:100%;border-radius:8px;">
+        <h2>${listingData.title}</h2>
+        <p><b>Price:</b> ${listingData.priceDisplay}</p>
+        <p><b>Size:</b> ${sizeLabel}</p>
+        <p><b>Area:</b> ${listingData.area}</p>
+        <p><b>Category:</b> ${listingData.category}</p>
+        <p>${listingData.description || ''}</p>
+        ${saveSection}
+        <a class="cta-btn secondary" href="mailto:nabilaraf50@gmail.com?subject=Inquiry about ${encodeURIComponent(listingData.title)}">Contact Agent / Owner</a>
+        ${feedbackSection}
+      `;
+    }
+    init();
+  </script>
+</body>
+</html>

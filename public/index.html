@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Flat Finder Dhaka - Home</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="logo">🏠 Flat Finder Dhaka</div>
+    <nav id="authNav"><!-- filled by auth.js --></nav>
+  </header>
+
+  <!-- Hero Banner -->
+  <section class="hero">
+    <img src="https://i.ibb.co.com/rR9tpVrg/urbanization-dhaka-city-sky-touching-600nw-2522983403.webp" alt="Dhaka Skyline">
+    <div class="hero-text">
+      <h1>Find Your Perfect Flat in Dhaka</h1>
+      <p>Search flats, plots, and commercial spaces with ease.</p>
+      <a href="#properties" class="cta-btn">Explore Properties</a>
+    </div>
+  </section>
+
+  <!-- Tools Section -->
+  <section class="tools">
+    <h2>Tools</h2>
+    <div class="tools-grid">
+      <div class="tool-card">
+        <i class="fa-solid fa-calculator"></i>
+        <h3>EMI Calculator</h3>
+        <input type="number" id="loan" placeholder="Loan Amount">
+        <input type="number" id="rate" placeholder="Interest %">
+        <input type="number" id="time" placeholder="Years">
+        <button onclick="calcEMI()">Calculate</button>
+        <p id="emiResult"></p>
+      </div>
+      <div class="tool-card">
+        <i class="fa-solid fa-ruler-combined"></i>
+        <h3>Price per Sq.Ft</h3>
+        <input type="number" id="price" placeholder="Total Price">
+        <input type="number" id="area" placeholder="Area (sq.ft)">
+        <button onclick="calcPSF()">Calculate</button>
+        <p id="psfResult"></p>
+      </div>
+      <div class="tool-card">
+        <i class="fa-solid fa-map-marker-alt"></i>
+        <h3>Flats Around Me</h3>
+        <a href="https://www.google.com/maps/search/flats+near+me" target="_blank" class="cta-btn small">Open Map</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Recommendations (Registered User only) -->
+  <section class="properties" id="recSection" style="display:none; background:#fff8ee;">
+    <div class="section-header">
+      <h2 id="recTitle">Recommended for You</h2>
+    </div>
+    <div class="property-grid" id="recGrid"></div>
+  </section>
+
+  <!-- Search + Filter -->
+  <section class="search-bar">
+    <input type="text" id="searchInput" placeholder="Search by area...">
+    <select id="categoryFilter">
+      <option value="all">All</option>
+      <option value="flat">Flats</option>
+      <option value="plot">Plots/Land</option>
+      <option value="commercial">Commercial</option>
+    </select>
+    <button class="cta-btn small" onclick="filterProperties()">Search</button>
+  </section>
+
+  <!-- Properties Section -->
+  <section id="properties" class="properties">
+    <h2>Latest Listings</h2>
+    <div class="property-grid" id="propertyGrid">
+      <p class="empty-state">Loading listings…</p>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <p>© 2025 Flat Finder Dhaka | All Rights Reserved</p>
+    <p>Contact us: 📞 01828770959 | 📧 nabilaraf50@gmail.com</p>
+  </footer>
+
+  <script src="auth.js"></script>
+  <script src="script.js"></script>
+  <script>
+    (async function init() {
+      const session = await renderNav();
+      await loadListings();
+      if (session.role === 'user' || session.role === 'admin') {
+        await loadRecommendations();
+      }
+    })();
+  </script>
+</body>
+</html>

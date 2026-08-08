@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - Flat Finder Dhaka</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo">🏠 Flat Finder Dhaka — Admin</div>
+    <nav id="authNav"></nav>
+  </header>
+
+  <div id="guardMessage" class="guard-message" style="display:none;">
+    <h2>Access denied</h2>
+    <p>You need to be logged in as an admin to view this page.</p>
+    <a href="login.html" class="cta-btn">Go to Login</a>
+  </div>
+
+  <div class="admin-wrap" id="dashboard" style="display:none;">
+    <h2>Site Analytics & AI Model Monitoring</h2>
+    <div class="analytics-grid" id="analyticsGrid"></div>
+
+    <div class="admin-tabs">
+      <button class="active" data-tab="pending" onclick="switchTab('pending')">Pending Listings</button>
+      <button data-tab="approved" onclick="switchTab('approved')">Approved Listings</button>
+      <button data-tab="users" onclick="switchTab('users')">Users</button>
+    </div>
+
+    <div id="tab-pending"></div>
+    <div id="tab-approved" style="display:none;"></div>
+    <div id="tab-users" style="display:none;"></div>
+  </div>
+
+  <script src="auth.js"></script>
+  <script>
+    async function loadAnalytics() {
+      const res = await fetch('/api/admin/analytics');
+      const a = await res.json();
+      const modelRate = a.recommendationModel.positiveFeedbackRatePct;
+      document.getElementById('analyticsGrid').innerHTML = `
+        <div class="stat-card"><div class="stat-value">${a.totalUsers}</div><div class="stat-label">Total Users</div></div>
+        <div class="stat-card"><div class="stat-value">${a.approvedListings}</div><div class="stat-label">Approved Listings</div></div>
+        <div class="stat-card"><div class="stat-value">${a.pendingListings}</div><div class="stat-label">Pending Listings</div></div>
+        <div class="stat-card"><div class="stat-value">${a.activity.views}</div><div class="stat-label">Listing Views</div></div>
+        <div class="stat-card"><div class="stat-value">${a.activity.saves}</div><div class="stat-label">Favorites Saved</div></div>
+        <div class="stat-card"><div class="stat-value">${modelRate === null ? '—' : modelRate + '%'}</div><div class="stat-label">Rec. Model Positive Feedback</div></div>
+      `;
+    }
+
+    async function loadPending() {
+      const res = await fetch('/api/admin/listings?status=pending');
+      const listings = await res.json();
+      const el = document.getElementById('tab-pending');
+      if (!listings.length) { el.innerHTML = '<p class="empty-state">No pending listings.</p>'; return; }
+      el.innerHTML = `
+        <table class="admin-table">
+          <thead><tr><th>Title</th><th>Category</th><th>Price</th><th>Area</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${listings.map(l => `
+              <tr>
+                <td>${l.title}</td><td>${l.category}</td><td>${l.priceDisplay}</td><td>${l.area}</td>
+                <td>
+                  <button class="btn-approve" onclick="approveListing(${l.id})">Approve</button>
+                  <button class="btn-reject" onclick="rejectListing(${l.id})">Reject</button>
+                </td>
+              </tr>`).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    async function loadApproved() {
+      const res = await fetch('/api/admin/listings?status=approved');
+      const listings = await res.json();
+      const el = document.getElementById('tab-approved');
+      el.innerHTML = `
+        <table class="admin-table">
+          <thead><tr><th>Title</th><th>Category</th><th>Price</th><th>Area</th></tr></thead>
+          <tbody>
+            ${listings.map(l => `<tr><td>${l.title}</td><td>${l.category}</td><td>${l.priceDisplay}</td><td>${l.area}</td></tr>`).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    async function loadUsers() {
+      const res = await fetch('/api/admin/users');
+      const users = await res.json();
+      const el = document.getElementById('tab-users');
+      el.innerHTML = `
+        <table class="admin-table">
+          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Actions</th></tr></thead>
+          <tbody>
+            ${users.map(u => `
+              <tr>
+                <td>${u.name}</td><td>${u.email}</td><td>${u.role}</td>
+                <td>${u.role === 'admin' ? '—' : `<button class="btn-suspend" onclick="toggleSuspend(${u.id})">${u.role === 'suspended' ? 'Unsuspend' : 'Suspend'}</button>`}</td>
+              </tr>`).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    async function approveListing(id) { await fetch(`/api/admin/listings/${id}/approve`, { method: 'POST' }); loadPending(); loadAnalytics(); }
+    async function rejectListing(id) { await fetch(`/api/admin/listings/${id}/reject`, { method: 'POST' }); loadPending(); }
+    async function toggleSuspend(id) { await fetch(`/api/admin/users/${id}/suspend`, { method: 'POST' }); loadUsers(); }
+
+    function switchTab(tab) {
+      ['pending', 'approved', 'users'].forEach(t => {
+        document.getElementById(`tab-${t}`).style.display = t === tab ? 'block' : 'none';
+        document.querySelector(`button[data-tab="${t}"]`).classList.toggle('active', t === tab);
+      });
+      if (tab === 'approved') loadApproved();
+      if (tab === 'users') loadUsers();
+    }
+
+    (async function init() {
+      const session = await renderNav();
+      if (session.role !== 'admin') {
+        document.getElementById('guardMessage').style.display = 'block';
+        return;
+      }
+      document.getElementById('dashboard').style.display = 'block';
+      await loadAnalytics();
+      await loadPending();
+    })();
+  </script>
+</body>
+</html>
