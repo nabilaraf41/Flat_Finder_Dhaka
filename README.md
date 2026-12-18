@@ -73,7 +73,6 @@ public/
 
 ## Roadmap
 
-- [ ] Replace the broken image link in the home page hero
 - [ ] Pagination on `GET /api/listings` once there are more than ~20 listings
 - [ ] Image upload (multer) instead of an image URL field
 - [ ] MySQL / Postgres instead of lowdb
@@ -83,3 +82,5 @@ public/
 ## Built with
 
 Node.js · Express · lowdb · JWT · HTML, CSS, JavaScript
+
+Hero photo: "Dhaka skyline at golden hour 02" by Wasiul Bahar, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), via [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Dhaka_skyline_at_golden_hour_02.jpg).
